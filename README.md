@@ -49,7 +49,22 @@ python -m src.dataset      # build target + features, split, baseline -> data/sp
 python -m pytest -q        # tests
 ```
 
-Further stages (`src.train`, `src.evaluate`, `src.predict`) are added by their owners.
+Further stages (`src.train`, `src.evaluate`) are added by their owners.
+
+### Predicting a new title (after `src.train` has saved the model)
+
+```bash
+python -m src.predict                                   # example: Korean drama series
+python -m src.predict --media-type movie --language en --country US \
+    --runtime 120 --year 2024 --votes 900 --popularity 45 --genres "Action,Thriller"
+```
+
+`src.predict` reloads the whole saved Pipeline from `models/best_pipeline.joblib` with joblib, so a new title needs only its raw values: imputing, scaling and one-hot encoding happen inside the Pipeline exactly as in training.
+
+### Reproducibility
+
+- **Seeds:** `RANDOM_STATE = 42` (in `src/config.py`) fixes the train/test split, the CV folds and the Random Forest, so every run gives the same numbers.
+- **requirements.txt** lists the libraries; the saved model must be loaded with the same scikit-learn version it was trained with (`pip install -r requirements.txt`).
 
 ## Structure
 
@@ -60,7 +75,8 @@ netflix-ml-pipeline/
 │   └── split/                # train.csv, test.csv (same rows for everyone)
 ├── src/
 │   ├── config.py             # shared contract: target, features, seed
-│   └── dataset.py            # stage 1
+│   ├── dataset.py            # stage 1: target, features, split, baseline
+│   └── predict.py            # stage 5: reload pipeline, predict a new title
 ├── models/                   # saved pipeline (joblib)
 ├── reports/                  # CV results, confusion matrix, metrics
 ├── notebooks/
