@@ -1,0 +1,18 @@
+{
+  "scoring": "f1",
+  "cv_folds": 5,
+  "random_state": 42,
+  "n_candidates": 13,
+  "total_fits": 65,
+  "best_model": "RandomForestClassifier",
+  "best_params": {
+    "model__max_depth": 10,
+    "model__n_estimators": 100
+  },
+  "best_cv_f1": 0.6515,
+  "best_cv_f1_per_model": {
+    "LogisticRegression": 0.6356,
+    "RandomForestClassifier": 0.6515
+  },
+  "search_seconds": 12.4
+}
