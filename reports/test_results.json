@@ -1,0 +1,35 @@
+{
+  "model": "RandomForestClassifier",
+  "best_params": {
+    "model__max_depth": 10,
+    "model__n_estimators": 100
+  },
+  "cv_f1": 0.6515,
+  "test": {
+    "accuracy": 0.8006,
+    "precision": 0.5143,
+    "recall": 0.7606,
+    "f1": 0.6136
+  },
+  "gap_cv_minus_test_f1": 0.0379,
+  "baseline_test": {
+    "accuracy": 0.7918,
+    "f1": 0.0
+  },
+  "confusion_matrix": {
+    "labels": [
+      "not high",
+      "high"
+    ],
+    "matrix": [
+      [
+        219,
+        51
+      ],
+      [
+        17,
+        54
+      ]
+    ]
+  }
+}
