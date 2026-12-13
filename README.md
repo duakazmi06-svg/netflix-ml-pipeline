@@ -49,7 +49,11 @@ python -m src.dataset      # build target + features, split, baseline -> data/sp
 python -m pytest -q        # tests
 ```
 
-Further stages (`src.train`, `src.evaluate`) are added by their owners.
+Then train, evaluate and open the app:
+
+    python -m src.train        # cross-validated search -> models/, reports/
+    python -m src.evaluate     # one-time test evaluation -> reports/
+    streamlit run app.py       # dashboard with the Predict tab
 
 ### Predicting a new title (after `src.train` has saved the model)
 
@@ -61,6 +65,21 @@ python -m src.predict --media-type movie --language en --country US \
 
 `src.predict` reloads the whole saved Pipeline from `models/best_pipeline.joblib` with joblib, so a new title needs only its raw values: imputing, scaling and one-hot encoding happen inside the Pipeline exactly as in training.
 
+### Evaluation on the held-out test set
+
+The test set is used **once**, after the model was chosen by cross-validation.
+
+| | F1 (high) | Accuracy |
+|---|---|---|
+| Baseline (always "not high") | 0.00 | 0.792 |
+| Cross-validation (best model) | 0.652 | |
+| **Test set** | **0.614** | **0.801** |
+
+- Best model: RandomForestClassifier (`max_depth=10`, `n_estimators=100`).
+- CV-vs-test gap: 0.652 - 0.614 = **0.038**. A small gap means the model generalises to unseen titles.
+- Test precision 0.51, recall 0.76: the model finds most highly rated titles (54 of 71) but also flags 51 titles that are not high.
+- Confusion matrix: `reports/confusion_matrix.png`.
+  
 ### Reproducibility
 
 - **Seeds:** `RANDOM_STATE = 42` (in `src/config.py`) fixes the train/test split, the CV folds and the Random Forest, so every run gives the same numbers.
@@ -70,13 +89,20 @@ python -m src.predict --media-type movie --language en --country US \
 
 ```
 netflix-ml-pipeline/
+├── app.py                    # Streamlit dashboard (Project 1) + Predict tab
+├── palette.py                # dashboard colours
+├── netflix_analysis.db       # Project 1 database used by the dashboard
 ├── data/
 │   ├── titles_clean.csv      # Project 1 output (input here)
 │   └── split/                # train.csv, test.csv (same rows for everyone)
 ├── src/
 │   ├── config.py             # shared contract: target, features, seed
 │   ├── dataset.py            # stage 1: target, features, split, baseline
-│   └── predict.py            # stage 5: reload pipeline, predict a new title
+│   ├── preprocess.py         # stage 2: ColumnTransformer
+│   ├── train.py              # stage 3: Pipeline + GridSearchCV
+│   ├── evaluate.py           # stage 4: one-time test evaluation          
+│   ├── predict.py            # stage 5: reload pipeline, predict a new title
+│   └── predict_tab.py        # Predict tab used by app.py
 ├── models/                   # saved pipeline (joblib)
 ├── reports/                  # CV results, confusion matrix, metrics
 ├── notebooks/
